@@ -1,5 +1,5 @@
 
-name: Wisecow Docker CI
+name: Wisecow Docker CI-CD
 
 on:
   push:
@@ -31,3 +31,13 @@ jobs:
           tags: |
             prashanthgowda1/wisecow:latest
             prashanthgowda1/wisecow:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: self-hosted
+
+    steps:
+      - name: Deploy Wisecow to Kubernetes
+        run: |
+          kubectl set image deployment/wisecow wisecow=docker.io/prashanthgowda1/wisecow:${{ github.sha }}
+          kubectl rollout status deployment/wisecow --timeout=120s
